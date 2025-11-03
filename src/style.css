@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@layer base {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    @apply px-2 py-1 bg-white border border-slate-300 rounded w-full;
+
+    .affix:has(+ &) {
+      @apply text-slate-600 bg-slate-100 rounded rounded-r-none px-2 py-1 border border-slate-300 border-r-0
+    }
+    .affix + & {
+      @apply rounded-l-none;
+    }
+
+    & + .affix {
+      @apply text-slate-600 bg-slate-100 rounded rounded-l-none px-2 py-1 border border-slate-300 border-l-0
+    }
+    &:has(+ .affix) {
+      @apply rounded-r-none;
+    }
+
+  }
+}
