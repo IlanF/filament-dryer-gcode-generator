@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>filament-dryer-gcode-generator</title>
+    <script type="module" crossorigin src="/assets/index-BBOA9cSt.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Cy3ePe22.css">
+  </head>
+  <body class="bg-slate-100 text-slate-900 ">
+    <form x-data="dryerForm" class="min-h-svh flex flex-col">
+      <div class="bg-slate-200">
+        <div class="container mx-auto py-4 px-8 flex justify-between gap-8">
+          <fieldset>
+            <legend>Extruder Park Position</legend>
+            <div class="flex items-center">
+              <label class="flex items-center my-1 mx-2">
+                  <span class="affix">X</span>
+                  <input type="number" x-model="park_pos_x" class="w-24" />
+              </label>
+              <label class="flex items-center my-1 mx-2">
+                  <span class="affix">Y</span>
+                  <input type="number" x-model="park_pos_y" class="w-24" />
+              </label>
+              <label class="flex items-center my-1 mx-2">
+                  <span class="affix">Z</span>
+                  <input type="number" x-model="park_pos_z" class="w-24" />
+              </label>
+            </div>
+
+            <div class="text-slate-400 text-sm">
+              0, 0 is usually front left corner of the bed.<br>
+              On Delta printers it is usually the center.<br>
+              For CoreXY machines you may want to set Z to a higher value (>= 100mm) to have enough space for the spool.
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Drying Parameters</legend>
+            <label class="my-1 mx-2 flex">
+                <span class="affix">Preset</span>
+                <select x-model="preset">
+                  <template x-for="preset in Object.keys(available_presets)">
+                    <option :value="preset" x-text="available_presets[preset].label"></option>
+                  </template>
+                  <option value="" disabled>Custom</option>
+                </select>
+            </label>
+            <label class="flex items-center my-1 mx-2">
+                <span class="affix">Temperature</span>
+                <input type="number" min="0" x-model="temp" class="w-24" @change="preset = ''" />
+                <span class="affix">&deg;C</span>
+            </label>
+            <label class="flex items-center my-1 mx-2">
+                <span class="affix">Time</span>
+                <input type="number" min="0" x-model="time" class="w-24" @change="preset = ''" />
+                <span class="affix">Hours</span>
+            </label>
+            <label class="flex items-center gap-4 my-1 mx-2">
+                <input type="checkbox" x-model="chamber" />
+                Use chamber heater instead of heated bed
+            </label>
+          </fieldset>
+        </div>
+
+        <div class="container mx-auto py-4 px-8 text-center">
+          <a :href="`data:text/plain;charset=utf-8,${encodeURIComponent(output)}`" 
+            :download="`filaent_drying_${temp}c_${time}h.gcode`"
+            class="bg-blue-500 hover:bg-blue-400 transition-colors text-white px-4 py-2 rounded"
+          >
+            Save File
+          </a>
+        </div>
+      </div>
+
+      <textarea x-model="output" rows="14" readonly class="flex-1 w-full h-full"></textarea>
+    </form>
+
+  </body>
+</html>
