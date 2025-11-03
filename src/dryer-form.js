@@ -36,6 +36,12 @@ export default function() {
 ; - Stay nearby and ensure good ventilation. Do not run unattended.
 ; - Dry spools placed on the bed: use a heat-safe stand/spacers so the spool core doesn't contact the bed directly.
 ; - You are responsible for ensuring these temperatures are safe for your hardware and environment.
+;
+; DISCLAIMER:
+; This G-code is provided AS-IS for experimental use only.
+; Use at your own risk — the author assumes NO responsibility
+; for damage, malfunction, fire, or injury resulting from its use.
+; Always monitor your printer and verify all temperatures are safe.
 
 G21 ;metric values
 G90 ;Absolute positioning mode
