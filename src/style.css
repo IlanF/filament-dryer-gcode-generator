@@ -1,24 +1,70 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
 @layer base {
-  input:not([type="checkbox"]):not([type="radio"]),
-  select,
-  textarea {
-    @apply px-2 py-1 bg-white border border-slate-300 rounded w-full;
+  [x-cloak] { display: none !important; }
 
-    .affix:has(+ &) {
-      @apply text-slate-600 bg-slate-100 rounded rounded-r-none px-2 py-1 border border-slate-300 border-r-0
-    }
-    .affix + & {
-      @apply rounded-l-none;
-    }
+  input:focus-visible,
+  button:focus-visible,
+  a:focus-visible {
+    @apply outline-2 outline-offset-2 outline-orange-600;
+  }
+}
 
-    & + .affix {
-      @apply text-slate-600 bg-slate-100 rounded rounded-l-none px-2 py-1 border border-slate-300 border-l-0
-    }
-    &:has(+ .affix) {
-      @apply rounded-r-none;
-    }
+@layer components {
+  .card {
+    @apply bg-white border border-zinc-200 rounded-2xl p-5;
+  }
+  .card-title {
+    @apply text-[15px] font-semibold;
+  }
+  .field-label {
+    @apply text-xs font-medium text-zinc-600;
+  }
 
+  /* Bordered input with a grey prefix/suffix box */
+  .field {
+    @apply flex items-center bg-white border border-zinc-300 rounded-[10px] overflow-hidden;
+
+    &:focus-within {
+      @apply border-orange-600;
+    }
+    & input {
+      @apply w-full min-w-0 border-0 bg-transparent px-2.5 py-2.5 text-[15px] font-medium text-zinc-900 outline-none;
+    }
+    & .affix {
+      @apply px-3 py-2.5 bg-zinc-100 border-zinc-300 text-zinc-600;
+    }
+  }
+
+  /* Material preset buttons */
+  .pill {
+    @apply text-left min-h-14 px-3 py-2 rounded-xl border border-zinc-300 bg-white text-zinc-900 cursor-pointer transition-colors hover:border-zinc-400;
+  }
+  .pill-on {
+    @apply bg-zinc-900 text-zinc-50 border-zinc-900 hover:border-zinc-900;
+  }
+
+  /* Two-option switch */
+  .segmented {
+    @apply grid grid-cols-2 gap-1 p-1 bg-zinc-100 rounded-xl;
+
+    & button {
+      @apply min-h-10 rounded-[9px] border border-transparent text-[13px] font-medium text-zinc-600 cursor-pointer transition-colors hover:text-zinc-900;
+    }
+    & button.seg-on {
+      @apply bg-white text-zinc-900 border-zinc-200 shadow-xs;
+    }
+  }
+
+  .code-line {
+    @apply flex whitespace-pre;
+  }
+  .code-num {
+    @apply flex-none w-[52px] pr-4 text-right text-zinc-500 select-none;
   }
 }
