@@ -4,78 +4,185 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/filament-dryer-gcode-generator/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>filament-dryer-gcode-generator</title>
-    <script type="module" crossorigin src="/filament-dryer-gcode-generator/assets/index-BBOA9cSt.js"></script>
-    <link rel="stylesheet" crossorigin href="/filament-dryer-gcode-generator/assets/index-Cy3ePe22.css">
+    <title>Filament Dryer G-code Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="/filament-dryer-gcode-generator/assets/index-COCU6mv_.js"></script>
+    <link rel="stylesheet" crossorigin href="/filament-dryer-gcode-generator/assets/index-Bo7mEKdy.css">
   </head>
-  <body class="bg-slate-100 text-slate-900 ">
-    <form x-data="dryerForm" class="min-h-svh flex flex-col">
-      <div class="bg-slate-200">
-        <div class="container mx-auto py-4 px-8 flex justify-between gap-8">
-          <fieldset>
-            <legend>Extruder Park Position</legend>
-            <div class="flex items-center">
-              <label class="flex items-center my-1 mx-2">
-                  <span class="affix">X</span>
-                  <input type="number" x-model="park_pos_x" class="w-24" />
+  <body class="min-h-svh bg-zinc-100 text-zinc-900 text-sm">
+    <div x-data="dryerForm" x-cloak>
+      <header class="bg-white border-b border-zinc-200">
+        <div class="max-w-[1360px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="size-10 rounded-[10px] bg-zinc-900 flex items-center justify-center">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FDBA74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+            </div>
+            <div>
+              <h1 class="text-lg font-bold tracking-tight">Filament Dryer</h1>
+              <p class="text-[13px] text-zinc-600">Turn your printer into a spool dryer with a G-code file</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-800 text-[13px] font-medium">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+            Never leave the printer unattended
+          </div>
+        </div>
+      </header>
+
+      <main class="max-w-[1360px] mx-auto p-6 flex flex-col lg:flex-row gap-6 lg:items-start">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4 lg:w-[440px] lg:flex-none">
+
+          <!-- Material -->
+          <section class="card md:col-span-2 lg:col-span-1">
+            <div class="flex items-baseline justify-between mb-3">
+              <h2 class="card-title">Material</h2>
+              <span class="text-xs text-zinc-600" x-text="preset ? 'Preset values' : 'Custom values'"></span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <template x-for="(p, key) in available_presets" :key="key">
+                <button type="button" class="pill" :class="preset === key && 'pill-on'" :aria-pressed="preset === key" @click="pickPreset(key)">
+                  <span class="block font-semibold" x-text="p.label"></span>
+                  <span class="block text-xs opacity-80 font-mono" x-text="`${p.temp}°C · ${p.time}h`"></span>
+                </button>
+              </template>
+            </div>
+          </section>
+
+          <!-- Drying cycle -->
+          <section class="card">
+            <h2 class="card-title mb-3">Drying cycle</h2>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="flex flex-col gap-1.5">
+                <span class="field-label">Temperature</span>
+                <span class="field">
+                  <input type="number" min="0" x-model.number="temp" @input="preset = ''" />
+                  <span class="affix border-l">°C</span>
+                </span>
               </label>
-              <label class="flex items-center my-1 mx-2">
-                  <span class="affix">Y</span>
-                  <input type="number" x-model="park_pos_y" class="w-24" />
-              </label>
-              <label class="flex items-center my-1 mx-2">
-                  <span class="affix">Z</span>
-                  <input type="number" x-model="park_pos_z" class="w-24" />
+              <label class="flex flex-col gap-1.5">
+                <span class="field-label">Duration</span>
+                <span class="field">
+                  <input type="number" min="0" step="0.5" x-model.number="time" @input="preset = ''" />
+                  <span class="affix border-l">hours</span>
+                </span>
               </label>
             </div>
 
-            <div class="text-slate-400 text-sm">
-              0, 0 is usually front left corner of the bed.<br>
-              On Delta printers it is usually the center.<br>
-              For CoreXY machines you may want to set Z to a higher value (>= 100mm) to have enough space for the spool.
+            <p class="field-label mt-4 mb-2">Heat source</p>
+            <div role="group" aria-label="Heat source" class="segmented">
+              <button type="button" :class="!chamber && 'seg-on'" :aria-pressed="!chamber" @click="chamber = false">Heated bed</button>
+              <button type="button" :class="chamber && 'seg-on'" :aria-pressed="chamber" @click="chamber = true">Chamber heater</button>
             </div>
-          </fieldset>
 
-          <fieldset>
-            <legend>Drying Parameters</legend>
-            <label class="my-1 mx-2 flex">
-                <span class="affix">Preset</span>
-                <select x-model="preset">
-                  <template x-for="preset in Object.keys(available_presets)">
-                    <option :value="preset" x-text="available_presets[preset].label"></option>
-                  </template>
-                  <option value="" disabled>Custom</option>
-                </select>
-            </label>
-            <label class="flex items-center my-1 mx-2">
-                <span class="affix">Temperature</span>
-                <input type="number" min="0" x-model="temp" class="w-24" @change="preset = ''" />
-                <span class="affix">&deg;C</span>
-            </label>
-            <label class="flex items-center my-1 mx-2">
-                <span class="affix">Time</span>
-                <input type="number" min="0" x-model="time" class="w-24" @change="preset = ''" />
-                <span class="affix">Hours</span>
-            </label>
-            <label class="flex items-center gap-4 my-1 mx-2">
-                <input type="checkbox" x-model="chamber" />
-                Use chamber heater instead of heated bed
-            </label>
-          </fieldset>
+            <div x-show="chamber" class="mt-3.5 flex flex-col gap-2.5">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input type="checkbox" x-model="bed_too" class="size-[18px] mt-px flex-none accent-orange-600" />
+                <span>
+                  <span class="block font-medium">Also heat the bed</span>
+                  <span class="block text-xs text-zinc-600">For printers without a dedicated chamber heater, which warm the enclosure with the bed</span>
+                </span>
+              </label>
+              <label x-show="bed_too" class="flex items-center justify-between gap-3 pl-7">
+                <span class="text-[13px] text-zinc-700">Bed temperature</span>
+                <span class="field w-32">
+                  <input type="number" min="0" x-model.number="bed_temp" />
+                  <span class="affix border-l">°C</span>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Park position -->
+          <section class="card">
+            <h2 class="card-title mb-3">Park position</h2>
+            <div role="group" aria-label="Park mode" class="segmented mb-3">
+              <button type="button" :class="!manual_park && 'seg-on'" :aria-pressed="!manual_park" @click="manual_park = false">Move to position</button>
+              <button type="button" :class="manual_park && 'seg-on'" :aria-pressed="manual_park" @click="manual_park = true">Manual, no moves</button>
+            </div>
+
+            <p x-show="manual_park" class="px-3.5 py-3 rounded-xl bg-zinc-50 border border-zinc-200 text-zinc-700 text-[13px]">
+              The file won't home or move any axis. Put the nozzle, bed and spool where you want them before you start the print.
+            </p>
+
+            <div x-show="!manual_park">
+              <div class="grid grid-cols-3 gap-2">
+                <label class="field">
+                  <span class="affix border-r font-mono font-semibold">X</span>
+                  <input type="number" x-model.number="park_pos_x" />
+                </label>
+                <label class="field">
+                  <span class="affix border-r font-mono font-semibold">Y</span>
+                  <input type="number" x-model.number="park_pos_y" />
+                </label>
+                <label class="field">
+                  <span class="affix border-r font-mono font-semibold">Z</span>
+                  <input type="number" x-model.number="park_pos_z" />
+                </label>
+              </div>
+              <ul class="mt-3 pl-[18px] list-disc text-xs text-zinc-600 flex flex-col gap-1">
+                <li>0, 0 is usually the front-left corner of the bed; on delta printers it is the center.</li>
+                <li>On CoreXY machines, raise Z to 100 mm or more to make room for the spool.</li>
+              </ul>
+            </div>
+          </section>
         </div>
 
-        <div class="container mx-auto py-4 px-8 text-center">
-          <a :href="`data:text/plain;charset=utf-8,${encodeURIComponent(output)}`" 
-            :download="`filaent_drying_${temp}c_${time}h.gcode`"
-            class="bg-blue-500 hover:bg-blue-400 transition-colors text-white px-4 py-2 rounded"
-          >
-            Save File
-          </a>
-        </div>
-      </div>
+        <!-- G-code output -->
+        <section class="flex-1 min-w-0 bg-zinc-900 rounded-2xl overflow-hidden flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 border-b border-zinc-800">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              <span class="font-mono text-[13px] text-zinc-100 truncate" x-text="filename"></span>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" @click="copy()" class="flex items-center gap-2 min-h-10 px-3.5 rounded-[10px] border border-zinc-700 text-zinc-200 text-[13px] font-medium hover:bg-zinc-800 transition-colors cursor-pointer">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span x-text="copied ? 'Copied' : 'Copy'"></span>
+              </button>
+              <button type="button" @click="download()" class="flex items-center gap-2 min-h-10 px-4 rounded-[10px] bg-orange-600 hover:bg-orange-700 text-white text-[13px] font-semibold transition-colors cursor-pointer">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>
+                Download .gcode
+              </button>
+            </div>
+          </div>
 
-      <textarea x-model="output" rows="14" readonly class="flex-1 w-full h-full"></textarea>
-    </form>
+          <div class="max-h-[640px] overflow-auto py-3 font-mono text-[12.5px] leading-[1.7]">
+            <template x-for="line in preview" :key="line.key">
+              <div>
+                <template x-if="line.gap">
+                  <div class="pl-[68px] pr-4 py-0.5 text-zinc-400 italic" x-text="line.gap"></div>
+                </template>
+                <template x-if="!line.gap">
+                  <div class="code-line"><span class="code-num" x-text="line.n"></span><span class="text-orange-300" x-text="line.code"></span><span class="text-zinc-400" x-text="line.comment"></span></div>
+                </template>
+              </div>
+            </template>
+          </div>
+        </section>
+      </main>
+
+      <footer class="max-w-[1360px] mx-auto px-6 pb-8">
+        <div class="flex flex-wrap gap-6 p-5 rounded-2xl border border-zinc-200 bg-white">
+          <div class="flex-[1_1_320px] min-w-0">
+            <h2 class="text-sm font-semibold mb-1.5">Safety</h2>
+            <ul class="pl-[18px] list-disc text-[13px] text-zinc-700 flex flex-col gap-1">
+              <li>Stay nearby and keep the room ventilated. Do not run it unattended.</li>
+              <li>Put the spool on a heat-safe stand or spacers so its core never touches the bed.</li>
+              <li>Preset temperatures are general guidelines. Check the filament maker's recommended drying temperature, and make sure the spool itself can take the heat: plastic and cardboard spools can warp or soften.</li>
+              <li>Chamber heating: check that your printer supports <code class="font-mono text-xs">M141</code>/<code class="font-mono text-xs">M191</code>. If the chamber can't reach the target, for example when only the bed warms it, the wait for chamber temperature may never finish.</li>
+              <li>Manual park position: the printer won't home or move, so make sure the nozzle, gantry and spool are clear of each other before starting.</li>
+              <li>You are responsible for making sure these temperatures are safe for your hardware and surroundings.</li>
+            </ul>
+          </div>
+          <div class="flex-[1_1_320px] min-w-0">
+            <h2 class="text-sm font-semibold mb-1.5">Disclaimer</h2>
+            <p class="text-[13px] text-zinc-700">This G-code is provided as-is for experimental use only. Use it at your own risk: the author assumes no responsibility for damage, malfunction, fire or injury resulting from its use. Always monitor your printer and verify that all temperatures are safe.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
 
   </body>
 </html>
