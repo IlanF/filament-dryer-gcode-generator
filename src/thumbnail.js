@@ -242,6 +242,13 @@ function toBase64(bytes) {
     return btoa(binary);
 }
 
+// Every thumbnail starts with an opaque background in its top-left corner.
+// Anything else means drawing or reading the canvas failed.
+const [BG_R, BG_G, BG_B] = [0x18, 0x18, 0x1b];
+function hasBackground(rgba) {
+    return rgba[0] === BG_R && rgba[1] === BG_G && rgba[2] === BG_B && rgba[3] === 255;
+}
+
 function commentBlock(format, w, h, base64) {
     const tag = format === 'QOI' ? 'thumbnail_QOI' : 'thumbnail';
     const lines = [`; ${tag} begin ${w}x${h} ${base64.length}`];
@@ -254,21 +261,27 @@ function commentBlock(format, w, h, base64) {
 
 // Returns [{format, w, h, lines}], one comment block per thumbnail size.
 export function renderThumbnails(info) {
-    const canvas = document.createElement('canvas');
     const blocks = [];
 
     for (const {format, w, h} of THUMBNAIL_SIZES) {
+        // A fresh canvas per size, kept in software memory: Firefox moves
+        // larger canvases to the GPU, and on some GPUs/drivers reading them
+        // back returns an empty (fully transparent) image.
+        const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
+        const ctx = canvas.getContext('2d', {willReadFrequently: true});
         drawThumbnail(canvas, info);
 
-        let base64;
-        if (format === 'PNG') {
-            base64 = canvas.toDataURL('image/png').split(',')[1];
-        } else {
-            const {data} = canvas.getContext('2d').getImageData(0, 0, w, h);
-            base64 = toBase64(encodeQOI(data, w, h));
+        const {data} = ctx.getImageData(0, 0, w, h);
+        if (!hasBackground(data)) {
+            console.warn(`Skipping ${w}x${h} ${format} thumbnail: the browser returned an empty canvas`);
+            continue;
         }
+
+        const base64 = format === 'PNG'
+            ? canvas.toDataURL('image/png').split(',')[1]
+            : toBase64(encodeQOI(data, w, h));
         blocks.push({format, w, h, lines: commentBlock(format, w, h, base64)});
     }
     return blocks;
