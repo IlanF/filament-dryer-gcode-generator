@@ -2,6 +2,7 @@ import {loadThumbnailFonts, renderThumbnails} from './thumbnail';
 
 const WAIT_SECONDS = 30;
 const PREVIEW_LOOPS = 6;
+const LINES_PER_LOOP = 3; // G4 wait, M73 progress, M117 message
 
 const hms = (seconds) => new Date(Math.max(0, seconds) * 1000).toISOString().slice(11, 19);
 
@@ -102,6 +103,9 @@ export default function() {
             if(thumbs.length) thumbs.push('');
 
             const head = [
+                // Prusa firmware warns that a file was "not sliced for input shaping"
+                // unless it carries this feature check; other firmware ignores it.
+                'M862.6 P"Input shaper" ; FW feature check',
                 'G21 ; metric values',
                 'G90 ; absolute positioning mode',
             ];
@@ -132,14 +136,25 @@ export default function() {
                 );
             }
 
-            head.push('', `M117 Drying... 0% ${hms(total)} Remaining`);
+            // M73 sets the progress and minutes remaining shown by the printer.
+            // Without it, firmware estimates progress from the file position,
+            // which the thumbnails at the top of the file throw off.
+            const minutesLeft = (seconds) => Math.ceil(Math.max(0, seconds) / 60);
+
+            head.push(
+                '',
+                `M73 P0 R${minutesLeft(total)} ; progress`,
+                `M117 Drying... 0% ${hms(total)} Remaining`,
+            );
 
             const body = [];
             for (let i = 1; i <= loops; i++) {
-                const percent = Math.round(100 * (i / loops));
+                const percent = Math.floor(100 * (i / loops)); // 100% only on the last step
+                const remaining = total - i * WAIT_SECONDS;
                 body.push(
                     `G4 S${WAIT_SECONDS}`,
-                    `M117 Drying... ${percent}% ${hms(total - i * WAIT_SECONDS)} Remaining`,
+                    `M73 P${percent} R${minutesLeft(remaining)}`,
+                    `M117 Drying... ${percent}% ${hms(remaining)} Remaining`,
                 );
             }
 
@@ -147,7 +162,7 @@ export default function() {
             if(this.chamber) {
                 tail.push('M141 S0 ; chamber off', 'M106 S0 ; fan off');
             }
-            tail.push('M84 ; disable motors', 'M117 Drying complete!');
+            tail.push('M84 ; disable motors', 'M73 P100 R0 ; progress', 'M117 Drying complete!');
 
             return {intro, thumbs, head, body, tail};
         },
@@ -179,9 +194,9 @@ export default function() {
                 add('');
             }
             head.forEach(add);
-            body.slice(0, PREVIEW_LOOPS * 2).forEach(add);
-            if(body.length > PREVIEW_LOOPS * 2) {
-                gap(body.length - PREVIEW_LOOPS * 2, 'more progress update lines');
+            body.slice(0, PREVIEW_LOOPS * LINES_PER_LOOP).forEach(add);
+            if(body.length > PREVIEW_LOOPS * LINES_PER_LOOP) {
+                gap(body.length - PREVIEW_LOOPS * LINES_PER_LOOP, 'more progress update lines');
             }
             tail.forEach(add);
             return items;
